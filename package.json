@@ -1,0 +1,1 @@
+{"name":"kannabyte-cinematic","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"vite --host 127.0.0.1","build":"vite build","preview":"vite preview"},"dependencies":{"@vitejs/plugin-react":"latest","animejs":"^4.5.0","gsap":"latest","lenis":"latest","lucide-react":"latest","react":"latest","react-dom":"latest","typescript":"latest","vite":"latest"}}
