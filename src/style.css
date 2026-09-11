@@ -190,3 +190,101 @@ footer{padding:58px 18px 28px;gap:24px}footer>p{font-size:14px;line-height:1.5}f
 @media(max-width:799px) and (orientation:landscape){
   .hero{height:340svh}
 }
+
+.hero-cta-wrap{position:absolute;z-index:2;left:50%;bottom:34px;transform:translateX(-50%)}
+.hero-cta-wrap .circle-cta{position:relative;left:auto;right:auto;bottom:auto}
+
+@media(max-width:799px){
+  .hero-cta-wrap{left:50%;right:auto;bottom:max(42px,calc(env(safe-area-inset-bottom) + 28px));width:max-content;transform:translateX(-50%)}
+  .hero-cta-wrap .circle-cta{left:auto!important;right:auto!important;bottom:auto!important}
+}
+
+
+/* =========================================================
+   REAL FRAME LOADER
+   El porcentaje avanza con la carga real de los frames.
+   ========================================================= */
+.page-loader{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#020906;
+  color:#e8eadc;
+  overflow:hidden;
+}
+
+.page-loader::before{
+  content:"";
+  position:absolute;
+  width:min(70vw,900px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(200,255,61,.09),transparent 66%);
+  pointer-events:none;
+}
+
+.page-loader-inner{
+  position:relative;
+  z-index:1;
+  width:min(440px,calc(100vw - 48px));
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+
+.loader-brand{
+  font:500 11px 'DM Mono',monospace;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  opacity:.82;
+}
+
+.loader-progress{
+  position:relative;
+  width:100%;
+  height:1px;
+  overflow:hidden;
+  background:rgba(232,234,220,.16);
+}
+
+.loader-progress-bar{
+  position:absolute;
+  inset:0;
+  background:var(--acid);
+  transform:scaleX(0);
+  transform-origin:left center;
+  transition:transform .14s ease-out;
+  box-shadow:0 0 18px rgba(200,255,61,.45);
+}
+
+.loader-footer{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.loader-footer span{
+  padding-bottom:8px;
+  font:400 9px 'DM Mono',monospace;
+  letter-spacing:.2em;
+  opacity:.55;
+}
+
+.loader-footer strong{
+  font:300 clamp(52px,8vw,88px)/.9 Manrope,Arial,sans-serif;
+  letter-spacing:-.07em;
+}
+
+@media(max-width:799px){
+  .page-loader-inner{
+    width:calc(100vw - 40px);
+  }
+
+  .loader-footer strong{
+    font-size:clamp(54px,18vw,82px);
+  }
+}
