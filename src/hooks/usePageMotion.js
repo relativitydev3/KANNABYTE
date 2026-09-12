@@ -82,6 +82,17 @@ export function usePageMotion({
 
       const images = new Array(total);
 
+      const MAX_CONCURRENT_DOWNLOADS = 6;
+      const criticalFrameCount = Math.min(
+        mobile ? 8 : 12,
+        total
+      );
+
+      const loadQueue = [];
+      let activeDownloads = 0;
+      let loadingDismissed = false;
+      let disposed = false;
+
       /*
        * -----------------------------------------------------
        * LOADING
@@ -95,7 +106,9 @@ export function usePageMotion({
         const progress = Math.min(
           100,
           Math.round(
-            (settledFrames / total) * 100
+            (settledFrames /
+              total) *
+              100
           )
         );
 
@@ -106,10 +119,14 @@ export function usePageMotion({
         }
 
         /*
-         * Cuando terminaron todos los frames,
-         * quitamos el loader.
+         * El loader desaparece solo cuando todos
+         * los frames están cargados y decodificados.
          */
-        if (settledFrames >= total) {
+        if (
+          !loadingDismissed &&
+          settledFrames >= total
+        ) {
+          loadingDismissed = true;
           setLoadingProgress?.(100);
 
           requestAnimationFrame(() => {
@@ -154,7 +171,112 @@ export function usePageMotion({
        * -----------------------------------------------------
        */
 
-      const loadFrame = (index) => {
+      const settleFrame = (entry, loaded) => {
+        if (entry.settled || disposed) return;
+
+        entry.settled = true;
+        entry.status = loaded ? 'ready' : 'error';
+        activeDownloads = Math.max(
+          0,
+          activeDownloads - 1
+        );
+        settledFrames += 1;
+
+        if (!loaded && import.meta.env.DEV) {
+          console.error(
+            `[Kannabyte] No se pudo cargar el frame ${entry.index}: ${framePath(getSourceFrame(entry.index))}`
+          );
+        }
+
+        updateLoadingProgress();
+
+        if (
+          Math.round(requestedFrame) === entry.index ||
+          entry.index === 1
+        ) {
+          requestDraw();
+        }
+
+        pumpQueue();
+      };
+
+      const pumpQueue = () => {
+        if (disposed) return;
+
+        while (
+          activeDownloads < MAX_CONCURRENT_DOWNLOADS &&
+          loadQueue.length
+        ) {
+          loadQueue.sort(
+            (a, b) => b.priority - a.priority
+          );
+
+          const entry = loadQueue.shift();
+
+          if (!entry || entry.status !== 'queued') {
+            continue;
+          }
+
+          entry.status = 'loading';
+          activeDownloads += 1;
+
+          const image = new Image();
+          entry.image = image;
+          image.decoding = 'async';
+
+          if ('fetchPriority' in image) {
+            image.fetchPriority =
+              entry.priority >= 100
+                ? 'high'
+                : 'auto';
+          }
+
+          image.onload = () => {
+            if (typeof image.decode === 'function') {
+              image
+                .decode()
+                .then(
+                  () => settleFrame(entry, true),
+                  () =>
+                    settleFrame(
+                      entry,
+                      Boolean(image.naturalWidth)
+                    )
+                );
+              return;
+            }
+
+            settleFrame(
+              entry,
+              Boolean(image.naturalWidth)
+            );
+          };
+
+          image.onerror = () => {
+            settleFrame(entry, false);
+          };
+
+          image.src = framePath(
+            getSourceFrame(entry.index)
+          );
+        }
+      };
+
+      const startBackgroundLoading = () => {
+        if (disposed) return;
+
+        for (
+          let index = criticalFrameCount + 1;
+          index <= total;
+          index++
+        ) {
+          loadFrame(index, 1);
+        }
+
+        pumpQueue();
+      };
+
+      const loadFrame = (index, priority = 0) => {
         if (index < 1 || index > total) {
           return null;
         }
@@ -165,68 +287,32 @@ export function usePageMotion({
          * Si ya existe en caché, no volver
          * a crear la imagen.
          */
-        if (images[position]) {
-          return images[position];
+        const entry = images[position];
+
+        if (entry) {
+          if (
+            entry.status === 'queued' &&
+            priority > entry.priority
+          ) {
+            entry.priority = priority;
+            pumpQueue();
+          }
+
+          return entry.image;
         }
 
-        const image = new Image();
-
-        image.decoding = 'async';
-
-        /*
-         * Evita contar dos veces una misma imagen.
-         */
-        let settled = false;
-
-        const settleFrame = () => {
-          if (settled) return;
-
-          settled = true;
-
-          settledFrames += 1;
-
-          updateLoadingProgress();
+        images[position] = {
+          index,
+          image: null,
+          priority,
+          status: 'queued',
+          settled: false
         };
 
-        /*
-         * IMPORTANTE:
-         * onload se registra ANTES de image.src.
-         */
-    image.onload = () => {
-          settleFrame();
+        loadQueue.push(images[position]);
+        pumpQueue();
 
-          /*
-           * Si justo estamos esperando este frame,
-           * solicita render.
-           */
-          if (
-            Math.round(requestedFrame) === index ||
-            index === 1
-          ) {
-            requestDraw();
-          }
-        };
-
-        /*
-         * Si una imagen da error, también cuenta
-         * como procesada para que el loader no
-         * quede trabado en 99%.
-         */
-        image.onerror = () => {
-          settleFrame();
-        };
-
-        /*
-         * Guardamos la imagen antes de iniciar
-         * la petición.
-         */
-        images[position] = image;
-
-        image.src = framePath(
-          getSourceFrame(index)
-        );
-
-        return image;
+        return images[position].image;
       };
 
       /*
@@ -234,73 +320,23 @@ export function usePageMotion({
        * PRECARGA INTELIGENTE
        * -----------------------------------------------------
        *
-       * 1. Primer frame.
-       * 2. Primer grupo inmediato.
-       * 3. El resto por grupos.
+       * 1. Primer frame y grupo crítico inmediato.
+       * 2. El resto se programa después del loader.
        */
 
-      loadFrame(1);
-
-      const immediateFrames = mobile
-        ? 16
-        : 24;
-
       for (
-        let index = 2;
-        index <= Math.min(
-          immediateFrames,
-          total
-        );
+        let index = 1;
+        index <= criticalFrameCount;
         index++
       ) {
-        loadFrame(index);
+        loadFrame(index, 100);
       }
 
       /*
-       * Carga progresiva del resto.
+       * El resto se carga desde el inicio, pero
+       * respetando la cola y la prioridad actual.
        */
-
-      let preloadIndex =
-        immediateFrames + 1;
-
-      let preloadTimer = null;
-
-      const preloadBatch = () => {
-        /*
-         * Más frames por batch mientras
-         * aparece el loading.
-         */
-        const batchSize = mobile
-          ? 8
-          : 12;
-
-        const end = Math.min(
-          preloadIndex + batchSize,
-          total + 1
-        );
-
-        for (
-          ;
-          preloadIndex < end;
-          preloadIndex++
-        ) {
-          loadFrame(preloadIndex);
-        }
-
-        if (preloadIndex <= total) {
-          preloadTimer =
-            window.setTimeout(
-              preloadBatch,
-              25
-            );
-        }
-      };
-
-      preloadTimer =
-        window.setTimeout(
-          preloadBatch,
-          50
-        );
+      startBackgroundLoading();
 
       /*
        * -----------------------------------------------------
@@ -323,8 +359,9 @@ export function usePageMotion({
           )
         );
 
-        let image =
+        let entry =
           images[target - 1];
+        let image = entry?.image;
 
         if (
           image &&
@@ -342,7 +379,7 @@ export function usePageMotion({
          */
         for (
           let distance = 1;
-          distance <= 8;
+          distance <= total;
           distance++
         ) {
           const before =
@@ -352,8 +389,8 @@ export function usePageMotion({
             target + distance;
 
           if (before >= 1) {
-            image =
-              images[before - 1];
+            entry = images[before - 1];
+            image = entry?.image;
 
             if (
               image &&
@@ -368,8 +405,8 @@ export function usePageMotion({
           }
 
           if (after <= total) {
-            image =
-              images[after - 1];
+            entry = images[after - 1];
+            image = entry?.image;
 
             if (
               image &&
@@ -416,26 +453,31 @@ export function usePageMotion({
          * Asegura frame actual
          * y frames cercanos.
          */
-        loadFrame(targetFrame);
+        loadFrame(targetFrame, 1000);
 
         loadFrame(
-          targetFrame + 1
+          targetFrame + 1,
+          900
         );
 
         loadFrame(
-          targetFrame + 2
+          targetFrame + 2,
+          800
         );
 
         loadFrame(
-          targetFrame + 3
+          targetFrame + 3,
+          700
         );
 
         loadFrame(
-          targetFrame - 1
+          targetFrame - 1,
+          900
         );
 
         loadFrame(
-          targetFrame - 2
+          targetFrame - 2,
+          800
         );
 
         const available =
@@ -1317,14 +1359,8 @@ export function usePageMotion({
             );
           }
 
-          if (
-            preloadTimer !==
-            null
-          ) {
-            clearTimeout(
-              preloadTimer
-            );
-          }
+          disposed = true;
+          loadQueue.length = 0;
         };
     }, app);
 
