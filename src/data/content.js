@@ -7,10 +7,12 @@ export const navigation = [
 ];
 
 export const products = [
-  {n:'01',name:'Flor seca',tag:'Export-ready',frame:58,text:'Flor para uso medicinal orientada a estándares de calidad, consistencia y trazabilidad. Disponibilidad por lotes.',details:['Documentación y empaque según canal','COA por lote']},
-  {n:'02',name:'Kief',tag:'Materia prima',frame:112,text:'Materia prima concentrada para procesos de manufactura y desarrollo, con control y trazabilidad por lote.',details:['Especificaciones según necesidad','Soporte técnico']},
-  {n:'03',name:'Aceite',tag:'Canal institucional',frame:165,text:'Aceites y derivados para procesos B2B, sujetos a normatividad y canal autorizado.',details:['Ficha técnica y COA','Protocolos QA/QC']},
-  {n:'04',name:'Esquejes',tag:'Cultivadores en Colombia',frame:220,text:'Suministro para empresas autorizadas que cultivan en Colombia, con acompañamiento y lineamientos de manejo.',details:['Enfoque B2B','Control de lote y registro']},
+  {n:'01',name:'Flor de CBG',tag:'Exportación',image:'/products/flor-cbg.png',frame:58,text:'Flor seleccionada de CBG producida en Colombia bajo procesos agrícolas controlados. Experiencia real de exportación a mercados internacionales.',details:['Trazabilidad por lote','Origen Colombia'],cta:'Consultar disponibilidad'},
+  {n:'02',name:'Flor de CBD',tag:'Suministro por volumen',image:'/products/flor-cbd.png',frame:82,text:'Flor y biomasa de CBD para empresas que buscan un proveedor confiable, trazabilidad y suministro por volumen.',details:['Origen Colombia','Suministro por volumen'],cta:'Solicitar ficha técnica'},
+  {n:'03',name:'Aceite CBD',tag:'Formulación y desarrollo',image:'/products/aceite-cbd.png',frame:112,text:'Derivados de CBD disponibles para proyectos de formulación, fabricación y desarrollo de productos.',details:['Perfil de cannabinoides','Desarrollo B2B'],cta:'Consultar especificaciones'},
+  {n:'04',name:'Aceite CBG',tag:'Cannabinoides especializados',image:'/products/aceite-cbg.png',frame:145,text:'Derivados de CBG para empresas que buscan trabajar con cannabinoides especializados.',details:['Cannabinoides especializados','Condiciones comerciales'],cta:'Solicitar información'},
+  {n:'05',name:'Esquejes y plántulas',tag:'Material vegetal',image:'/products/esquejes-plantulas.png',frame:180,text:'Material vegetal seleccionado para proyectos de cultivo profesional. Genéticas CBD y CBG según requerimiento y condiciones regulatorias aplicables.',details:['Cultivo profesional','Genéticas CBD y CBG'],cta:'Consultar genéticas disponibles'},
+  {n:'06',name:'Kief',tag:'Operaciones B2B',image:'/products/kief.png',frame:220,text:'Concentrado vegetal obtenido a partir de material seleccionado, disponible dentro de los usos permitidos en cada mercado.',details:['Usos permitidos por mercado','Operaciones B2B'],cta:'Solicitar cotización'},
 ];
 
 export const faqs = [
@@ -21,15 +23,19 @@ export const faqs = [
 ];
 
 export const processSteps = [
-  ['01','Requerimientos','Mercado destino, estándar y parámetros de compra.'],
-  ['02','Propuesta','Portafolio, disponibilidad, condiciones y tiempos.'],
-  ['03','Ejecución','Preparación documental y coordinación logística.'],
+  ['01','Producción en Colombia','Cultivamos y desarrollamos cannabis desde Antioquia bajo Buenas Prácticas Agrícolas.'],
+  ['02','Experiencia exportadora','Actualmente exportamos flor de CBG y entendemos las exigencias de compradores internacionales.'],
+  ['03','Acompañamiento B2B','Analizamos producto, volumen, especificaciones y país de destino con información técnica y documentación comercial disponible.'],
 ];
 
 export const qualityItems = [
-  ['QA / QC','Controles internos y verificación de parámetros críticos durante el proceso.'],
-  ['COA','Análisis según el cliente y el mercado de destino, cuando aplique.'],
-  ['TRAZABILIDAD','Identificación, registro y soportes disponibles para auditoría.'],
-  ['LICENCIAS','Operación bajo licencias vigentes y marco regulatorio colombiano.'],
+  ['BPA','Procesos agrícolas desarrollados bajo Buenas Prácticas Agrícolas.'],
+  ['TRAZABILIDAD','Seguimiento del origen y las diferentes etapas de producción de nuestros lotes.'],
+  ['CONTROL DE CULTIVO','Procedimientos orientados al control y la consistencia de nuestra producción.'],
+  ['OPERACIÓN REGULADA','Licencias para diferentes actividades de la cadena del cannabis en Colombia.'],
 ];
 
+export const traceabilitySteps = ['Genética','Propagación','Cultivo','Cosecha','Procesamiento','Control','Entrega'];
+export const licenseCategories = ['Semillas y material de propagación','Cultivo no psicoactivo','Cultivo psicoactivo','Fabricación de derivados'];
+export const trustItems = ['Experiencia real en exportación','Producción en Colombia','Portafolio CBD y CBG','Trazabilidad','Atención B2B','Capacidad de suministro','Acompañamiento comercial'];
+export const clientTypes = ['Importadores','Distribuidores','Laboratorios','Empresas de cannabis','Fabricantes','Formuladores','Cosmética','Bienestar','Cultivo autorizado'];
