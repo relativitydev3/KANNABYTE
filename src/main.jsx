@@ -145,47 +145,6 @@ function App() {
             </div>
 
             <div className="loader-story">
-              <div className="loader-growth" aria-hidden="true">
-                <svg
-                  className="loader-growth-svg"
-                  version="1.1"
-                  id="Layer_1"
-                  xmlns="http://www.w3.org/2000/svg"
-                  x="0px"
-                  viewBox="0 0 200 200"
-                  enableBackground="new 0 0 200 200"
-                  xmlSpace="preserve"
-                  preserveAspectRatio="xMidYMid meet"
-                >
-                  <defs>
-                    <clipPath id="loader-growth-reveal" clipPathUnits="userSpaceOnUse">
-                      <circle cx="100" cy="145" r={loadingRevealRadius} />
-                    </clipPath>
-                  </defs>
-                  <g clipPath="url(#loader-growth-reveal)">
-                    <path fill="#39B54A" stroke="#000000" strokeWidth="5" strokeMiterlimit="10" d="M100.365,13.211c0,0,26.308,20.723,22.166,80.918
-	              c0,0,29.697-30.787,59.122-29.697c0,0,1.09,35.419-32.694,60.756c0,0,30.825,1.362,44.682,15.53c0,0-15.677,20.363-45.499,20.161
-	              c0,0,9.263,14.439,9.536,19.616c0.06,1.146-25.739-2.229-28.146-2.878c-12.518-3.38-21.422-10.949-29.601-20.59
-	              c-4.761,7.974-15.485,14.9-23.28,19.538c-10.249,6.097-23.68,10.901-34.764,4.012c0,0,7.063-16.831,12.593-20.1
-	              c0,0-41.331-3.269-48.959-20.706c0,0,22.415-19.146,44.409-14.985c0,0-33.239-29.97-31.604-61.301c0,0,30.847-0.977,58.577,29.697
-	              C76.901,93.181,70.155,37.861,100.365,13.211z" />
-                    <path fill="#8CC63F" stroke="#006837" strokeWidth="3" strokeMiterlimit="10" d="M100.365,25.748c0,0,31.891,45.287,0,106.63
-	              C100.365,132.378,68.663,81.31,100.365,25.748z" />
-                    <path fill="#9BD146" stroke="#006837" strokeWidth="3" strokeMiterlimit="10" d="M171.299,71.539c0,0-10.898,48.769-63.481,64.026
-	              C107.819,135.565,121.986,82.709,171.299,71.539z" />
-                    <path fill="#8CC63F" stroke="#006837" strokeWidth="3" strokeMiterlimit="10" d="M28.714,71.646c0,0,48.711,11.151,63.696,63.812
-	              C92.41,135.458,39.629,121.016,28.714,71.646z" />
-                    <path fill="#8CC63F" stroke="#006837" strokeWidth="3" strokeMiterlimit="10" d="M110.816,142.648c0,0,32.694-20.979,68.385-3.814
-	              C179.201,138.834,150.321,161.447,110.816,142.648z" />
-                    <path fill="#8CC63F" stroke="#006837" strokeWidth="3" strokeMiterlimit="10" d="M89.387,142.919c0,0-34.597,17.665-68.429-2.923
-	              C20.959,139.996,51.92,120.329,89.387,142.919z" />
-                    <path fill="#8CC63F" stroke="#006837" strokeWidth="3" strokeMiterlimit="10" d="M145.008,170.983
-	              c-13.624-21.492-37.189-20.866-37.189-20.866S154.68,186.24,145.008,170.983z" />
-                    <path fill="#8CC63F" stroke="#006837" strokeWidth="3" strokeMiterlimit="10" d="M56.469,170.983
-	              c13.624-21.492,37.189-20.866,37.189-20.866S46.797,186.24,56.469,170.983z" />
-                  </g>
-                </svg>
-              </div>
 
               <div
                 className="loader-stage"
